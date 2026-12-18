@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Marketing & Pelayanan Rental — PT. BALIOH TRANS GLOBAL</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16'
+                        },
+                        brand: {
+                            blue: '#2563eb',
+                            blueDark: '#1d4ed8',
+                            emerald: '#10b981',
+                            red: '#dc2626',
+                            redDark: '#b91c1c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- SheetJS (Export Excel .xlsx) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print styles for A4 Invoice / Contract */
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0; top: 0; width: 100%;
+                background: white; padding: 14px 18px; margin: 0;
+                box-shadow: none !important; border: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            @page { size: A4 landscape; margin: 10mm; }
+        }
+
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen w-full overflow-x-hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-slate-200 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+            <div class="overflow-y-auto">
+                <!-- Brand Header -->
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="bg-white rounded-xl px-2.5 py-1.5 shadow-md shrink-0 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 62" class="h-8 w-auto" aria-label="Logo balioh.">
+                                <!-- Blue curved mark -->
+                                <path d="M6 46 C22 44, 34 32, 38 12 L52 12 C48 39, 32 54, 6 56 Z" fill="#0052A5"/>
+                                <!-- Text balioh -->
+                                <text x="58" y="45" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="800" fill="#111111" letter-spacing="-1">balioh</text>
+                                <!-- Blue square dot -->
+                                <rect x="171" y="38" width="7" height="7" fill="#0052A5"/>
+                                <!-- Tagline -->
+                                <text x="6" y="59" font-family="Inter, Arial, sans-serif" font-size="8.2" font-weight="700" fill="#1e293b" letter-spacing="1.65">SEWA MOBIL SELURUH INDONESIA</text>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 hidden sm:block">
+                            <h1 id="sidebarCompanyName" class="text-[11px] font-extrabold tracking-tight text-white leading-tight truncate">PT. BALIOH TRANS GLOBAL</h1>
+                            <p class="text-[9px] font-medium text-blue-400 tracking-wider uppercase">Full Editable System</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Active Corporate Client Card inside Sidebar -->
+                <div class="mx-4 mt-5 p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Akun Korporat Utama
+                        </span>
+                        <button onclick="switchTab('settings')" title="Edit Profil Klien" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 border border-blue-400/30 transition-colors">EDIT</button>
+                    </div>
+                    <p id="sidebarClientName" class="text-sm font-bold text-white leading-snug truncate">PT. AVIS INDONESIA</p>
+                    <p id="sidebarClientPic" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">PIC: Bpk. Hendra Wijaya</p>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="mt-6 px-3 space-y-1.5">
+                    <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-brand-blue text-white shadow-md shadow-blue-900/30">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                        <span>Ringkasan & Grafik</span>
+                    </button>
+                    <button onclick="switchTab('fleet')" data-tab="fleet" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200">
+                        <i data-lucide="car" class="w-4 h-4 shrink-0"></i>
+                        <span>Katalog Armada & Tarif</span>
+                    </button>
+                    <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200">
+                        <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                        <span>Pesanan / Kontrak Sewa</span>
+                    </button>
+                    <button onclick="switchTab('payments')" data-tab="payments" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200">
+                        <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+                        <span>Pembayaran & Invoice</span>
+                    </button>
+                    <button onclick="switchTab('locations')" data-tab="locations" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200">
+                        <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                        <span>Jaringan Lokasi & Cabang</span>
+                    </button>
+                    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200">
+                        <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                        <span>Profil, Backup & Reset</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer Admin Profile -->
+            <div class="p-4 border-t border-slate-800/80 shrink-0">
+                <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-800/40">
+                    <div class="w-9 h-9 rounded-full bg-brand-blue/20 border border-brand-blue/40 flex items-center justify-center font-bold text-xs text-blue-300 shrink-0">
+                        AM
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-white truncate">Admin Marketing</p>
+                        <p id="sidebarFooterCompany" class="text-[11px] text-slate-400 truncate">PT. Balioh Trans Global</p>
+                    </div>
+                    <button onclick="openConfirmModal('Reset semua data ke pengaturan awal?', resetAllData)" title="Reset ke Data Awal" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Ringkasan & Grafik</h2>
+                        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span id="headerCompanyBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                PT. BALIOH TRANS GLOBAL
+                            </span>
+                            <span id="headerClientBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-brand-blue border border-blue-200/70">
+                                Klien: PT. AVIS INDONESIA
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        LIVE
+                    </span>
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span id="currentDateText"></span>
+                    </span>
+                    <button onclick="openNewOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Pesanan Baru</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Container -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+
+                <!-- TAB 1: RINGKASAN & GRAFIK (OVERVIEW) -->
+                <section id="tab-overview" class="tab-content fade-in space-y-6">
+                    <!-- 4 KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pendapatan</p>
+                                    <h3 id="kpiTotalRevenue" class="text-2xl font-extrabold text-slate-900 mt-1.5">Rp 0</h3>
+                                    <p class="text-xs text-emerald-600 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                                        <span id="kpiPaidRevenueText">Terbayar: Rp 0</span>
+                                    </p>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Armada Aktif</p>
+                                    <h3 id="kpiTotalFleetUnits" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</h3>
+                                    <p class="text-xs text-blue-600 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="car-front" class="w-3.5 h-3.5"></i>
+                                        <span id="kpiFleetTypesText">0 jenis kendaraan</span>
+                                    </p>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
+                                    <i data-lucide="car" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kontrak Berjalan</p>
+                                    <h3 id="kpiActiveContracts" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</h3>
+                                    <p class="text-xs text-slate-500 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="file-check" class="w-3.5 h-3.5 text-brand-blue"></i>
+                                        <span id="kpiTotalOrdersText">Dari 0 total kontrak</span>
+                                    </p>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tagihan Pending</p>
+                                    <h3 id="kpiPendingAmount" class="text-2xl font-extrabold text-brand-red mt-1.5">Rp 0</h3>
+                                    <p class="text-xs text-slate-500 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i>
+                                        <span id="kpiPendingCount">0 invoice belum lunas</span>
+                                    </p>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-red-50 text-brand-red flex items-center justify-center shrink-0">
+                                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Pendapatan Sewa per Paket</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Otomatis ter-update saat data kontrak berubah</p>
+                                </div>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Real-time</span>
+                            </div>
+                            <div class="relative h-64 sm:h-72 w-full">
+                                <canvas id="revenueBarChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                            <div class="mb-5">
+                                <h3 class="text-base font-bold text-slate-900">Status Pembayaran Invoice</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Proporsi Lunas, DP, Verifikasi & Belum Bayar</p>
+                            </div>
+                            <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
+                                <canvas id="paymentDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Kontrak & Pesanan Terbaru</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Klik "Lihat Semua" untuk mengelola, mengedit, atau mencetak invoice</p>
+                            </div>
+                            <button onclick="switchTab('orders')" class="text-xs font-semibold text-brand-blue hover:text-brand-blueDark flex items-center gap-1">
+                                Kelola Semua Pesanan <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                        <th class="px-5 py-3.5">No. Kontrak</th>
+                                        <th class="px-5 py-3.5">Klien & Armada</th>
+                                        <th class="px-5 py-3.5">Paket</th>
+                                        <th class="px-5 py-3.5">Lokasi</th>
+                                        <th class="px-5 py-3.5 text-right">Total Nilai</th>
+                                        <th class="px-5 py-3.5 text-center">Status Bayar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overviewOrdersTbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: KATALOG ARMADA & TARIF (FULL CRUD) -->
+                <section id="tab-fleet" class="tab-content hidden fade-in space-y-6">
+                    <!-- Quick Rental Calculator Card -->
+                    <div class="bg-gradient-to-br from-navy-900 to-slate-800 rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-700/80">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="calculator" class="w-5 h-5 text-blue-400"></i>
+                                    Kalkulator Estimasi Sewa Cepat
+                                </h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Menghitung tarif armada terbaru hasil editan + PPN (<span id="calcTaxLabel">11</span>%)</p>
+                            </div>
+                            <button onclick="switchTab('settings')" class="text-[11px] font-semibold bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 px-3 py-1.5 rounded-full border border-blue-400/30 w-fit transition-colors">
+                                Ubah Persentase PPN
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+                            <div class="lg:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Pilih Armada</label>
+                                <select id="calcCar" onchange="updateCalculator()" class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white text-xs sm:text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-blue"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Lokasi Hub</label>
+                                <select id="calcLocation" onchange="updateCalculator()" class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white text-xs sm:text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-blue"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Paket Sewa</label>
+                                <select id="calcPackage" onchange="updateCalculator()" class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white text-xs sm:text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                    <option value="daily">Harian</option>
+                                    <option value="weekly">Mingguan (7 Hari)</option>
+                                    <option value="monthly">Bulanan (Korporat)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Durasi (Periode)</label>
+                                <input id="calcDuration" type="number" min="1" value="1" oninput="updateCalculator()" class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white text-xs sm:text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Jumlah Unit</label>
+                                <input id="calcUnits" type="number" min="1" value="1" oninput="updateCalculator()" class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white text-xs sm:text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-200 select-none">
+                                <input id="calcIncludeTax" type="checkbox" checked onchange="updateCalculator()" class="w-4 h-4 rounded text-brand-blue focus:ring-brand-blue bg-slate-800 border-slate-600">
+                                <span>Tambahkan PPN <span id="calcTaxLabelInline">11</span>% (Faktur Pajak Korporat)</span>
+                            </label>
+                            <div class="flex items-center gap-5 bg-slate-900/60 px-4 py-2.5 rounded-xl border border-slate-700/70">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-slate-400">Subtotal</p>
+                                    <p id="calcSubtotal" class="text-sm font-semibold text-slate-200">Rp 0</p>
+                                </div>
+                                <div class="h-7 w-px bg-slate-700"></div>
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-emerald-400">Estimasi Total</p>
+                                    <p id="calcGrandTotal" class="text-lg sm:text-xl font-extrabold text-white">Rp 0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter & View Toggle Toolbar -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="fleetSearch" type="text" oninput="renderFleet()" placeholder="Cari mobil / plat / transmisi..." class="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue w-56">
+                            </div>
+                            <select id="fleetCategoryFilter" onchange="renderFleet()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                <option value="Semua">Semua Kategori</option>
+                                <option value="City Car / LCGC">City Car / LCGC</option>
+                                <option value="MPV Keluarga">MPV Keluarga</option>
+                                <option value="Executive MPV">Executive MPV</option>
+                                <option value="SUV Premium">SUV Premium</option>
+                                <option value="Minibus">Minibus</option>
+                                <option value="Luxury">Luxury</option>
+                            </select>
+                            <select id="fleetStatusFilter" onchange="renderFleet()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                <option value="Semua">Semua Status</option>
+                                <option value="Tersedia">Tersedia</option>
+                                <option value="Disewa">Disewa</option>
+                                <option value="Servis">Servis</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+                                <button onclick="setFleetView('table')" id="btnFleetTable" class="p-1.5 rounded-lg bg-slate-100 text-slate-900"><i data-lucide="list" class="w-4 h-4"></i></button>
+                                <button onclick="setFleetView('grid')" id="btnFleetGrid" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
+                            </div>
+                            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold cursor-pointer transition-colors" title="Import CSV Quotation">
+                                <i data-lucide="file-up" class="w-4 h-4"></i> Import CSV
+                                <input type="file" accept=".csv" onchange="importFleetCSV(event)" class="hidden">
+                            </label>
+                            <button onclick="exportCSV('fleet')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i> CSV
+                            </button>
+                            <button onclick="openFleetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Armada
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Table View -->
+                    <div id="fleetTableView" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                        <th class="px-5 py-3.5">Armada & Spesifikasi</th>
+                                        <th class="px-4 py-3.5">Plat / Unit</th>
+                                        <th class="px-4 py-3.5 text-center">Status</th>
+                                        <th class="px-4 py-3.5 text-right">Harian</th>
+                                        <th class="px-4 py-3.5 text-right">Mingguan</th>
+                                        <th class="px-4 py-3.5 text-right">Bulanan</th>
+                                        <th class="px-4 py-3.5 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fleetTbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Grid View -->
+                    <div id="fleetGridView" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+                </section>
+
+                <!-- TAB 3: PESANAN / KONTRAK SEWA (FULL CRUD) -->
+                <section id="tab-orders" class="tab-content hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="orderSearch" type="text" oninput="renderOrdersTable()" placeholder="Cari kontrak / klien / mobil..." class="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue w-60">
+                            </div>
+                            <select id="orderStatusFilter" onchange="renderOrdersTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                <option value="Semua">Semua Status Sewa</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Dijadwalkan">Dijadwalkan</option>
+                                <option value="Selesai">Selesai</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                            </select>
+                            <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+                                <span class="text-[11px] font-semibold text-slate-500">Dari:</span>
+                                <input id="orderDateFrom" type="date" onchange="renderOrdersTable()" class="text-xs sm:text-sm text-slate-700 focus:outline-none">
+                                <span class="text-[11px] font-semibold text-slate-500">s/d:</span>
+                                <input id="orderDateTo" type="date" onchange="renderOrdersTable()" class="text-xs sm:text-sm text-slate-700 focus:outline-none">
+                                <button onclick="resetOrderDateFilter()" title="Reset Filter Tanggal" class="text-[11px] font-semibold text-brand-red hover:underline ml-1">Reset</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportExcel('orders')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition-colors">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel (.xlsx)
+                            </button>
+                            <button onclick="exportCSV('orders')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                            </button>
+                            <button onclick="openNewOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Pesanan Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Rekap Periode -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Kontrak (Hasil Filter)</p>
+                            <h4 id="rekapOrderCount" class="text-xl font-extrabold text-slate-900 mt-1">0 Kontrak</h4>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Nilai Sewa (Rekap)</p>
+                            <h4 id="rekapOrderTotal" class="text-xl font-extrabold text-brand-blue mt-1">Rp 0</h4>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Terbayar / DP (Rekap)</p>
+                            <h4 id="rekapOrderPaid" class="text-xl font-extrabold text-emerald-600 mt-1">Rp 0</h4>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                        <th class="px-4 py-3.5">No. Kontrak</th>
+                                        <th class="px-4 py-3.5">Klien & PIC</th>
+                                        <th class="px-4 py-3.5">Armada & Paket</th>
+                                        <th class="px-4 py-3.5">Periode & Lokasi</th>
+                                        <th class="px-4 py-3.5 text-right">Total Nilai</th>
+                                        <th class="px-4 py-3.5 text-center">Status Sewa</th>
+                                        <th class="px-4 py-3.5 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: PEMBAYARAN & INVOICE (EDITABLE & PRINT A4) -->
+                <section id="tab-payments" class="tab-content hidden fade-in space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Nilai Tagihan</p>
+                            <h3 id="payTotalBilling" class="text-2xl font-extrabold text-slate-900 mt-1.5">Rp 0</h3>
+                            <p class="text-xs text-slate-500 mt-1">Seluruh invoice terdaftar</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-emerald-200/80 bg-emerald-50/30 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Total Terbayar / DP</p>
+                            <h3 id="payTotalPaid" class="text-2xl font-extrabold text-emerald-700 mt-1.5">Rp 0</h3>
+                            <p class="text-xs text-emerald-600 mt-1">Akumulasi dana masuk</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-red-200/80 bg-red-50/30 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-brand-red">Sisa Piutang (Pending)</p>
+                            <h3 id="payTotalUnpaid" class="text-2xl font-extrabold text-brand-red mt-1.5">Rp 0</h3>
+                            <p class="text-xs text-red-600 mt-1">Menunggu pelunasan</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <select id="paymentStatusFilter" onchange="renderPaymentsTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue w-fit">
+                            <option value="Semua">Semua Status Pembayaran</option>
+                            <option value="Lunas">Lunas</option>
+                            <option value="DP">DP</option>
+                            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                            <option value="Belum Bayar">Belum Bayar</option>
+                        </select>
+                        <button onclick="exportCSV('payments')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors w-fit">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export Laporan Pembayaran (CSV)
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                        <th class="px-4 py-3.5">No. Invoice & Kontrak</th>
+                                        <th class="px-4 py-3.5">Klien</th>
+                                        <th class="px-4 py-3.5 text-right">Total Tagihan</th>
+                                        <th class="px-4 py-3.5 text-right">DP / Terbayar</th>
+                                        <th class="px-4 py-3.5">Metode & Rekening</th>
+                                        <th class="px-4 py-3.5 text-center">Status Bayar</th>
+                                        <th class="px-4 py-3.5 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsTbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: JARINGAN LOKASI & CABANG (FULL CRUD) -->
+                <section id="tab-locations" class="tab-content hidden fade-in space-y-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Jaringan Lokasi & Cabang Operasional</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Kelola alamat cabang, PIC lapangan, nomor WhatsApp, armada standby, dan biaya antar-jemput.</p>
+                        </div>
+                        <button onclick="openLocationModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-fit">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Lokasi Baru
+                        </button>
+                    </div>
+
+                    <div id="locationsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+                </section>
+
+                <!-- TAB 6: PROFIL PERUSAHAAN, KLIEN, BACKUP & RESET -->
+                <section id="tab-settings" class="tab-content hidden fade-in space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Profil Perusahaan & Klien -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                            <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
+                                <i data-lucide="building-2" class="w-5 h-5 text-brand-blue"></i>
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Profil Perusahaan & Klien Korporat</h3>
+                                    <p class="text-xs text-slate-500">Perubahan langsung diterapkan ke Header, Kalkulator PPN, dan Invoice A4 PDF.</p>
+                                </div>
+                            </div>
+                            <form id="profileForm" onsubmit="saveProfile(event)" class="p-6 space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan (Penyedia)</label>
+                                        <input id="profCompanyName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline Perusahaan</label>
+                                        <input id="profTagline" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Kantor Pusat</label>
+                                    <input id="profAddress" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Telepon</label>
+                                        <input id="profPhone" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp</label>
+                                        <input id="profWhatsapp" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Website</label>
+                                        <input id="profWeb" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Resmi</label>
+                                        <input id="profEmail" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Persentase PPN (%)</label>
+                                        <input id="profTaxRate" type="number" step="0.1" min="0" max="100" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <hr class="border-slate-100 my-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Guest Name / Klien Korporat</label>
+                                        <input id="profClientName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Klien</label>
+                                        <input id="profClientPhone" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan Penandatangan (Signatory)</label>
+                                        <input id="profSignatory" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">PIC Klien (Label Sidebar)</label>
+                                        <input id="profClientPic" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <hr class="border-slate-100 my-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Name Bank</label>
+                                        <input id="profBankName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Account Number</label>
+                                        <input id="profBankNumber" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Account Name</label>
+                                        <input id="profBankAccountName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end pt-2">
+                                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold shadow-sm transition-colors">
+                                        <i data-lucide="save" class="w-4 h-4"></i> Simpan Profil & Pengaturan
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Card Backup / Restore / Export / Reset -->
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3">
+                                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="database" class="w-5 h-5 text-emerald-600"></i>
+                                    Backup & Restore Data
+                                </h3>
+                                <p class="text-xs text-slate-500">Simpan seluruh data editan ke file JSON agar aman atau bisa dipindahkan ke komputer lain.</p>
+                                <button onclick="backupJSON()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
+                                    <i data-lucide="download-cloud" class="w-4 h-4"></i> Backup Data (JSON)
+                                </button>
+                                <label class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold cursor-pointer transition-colors">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> Restore Data (JSON)
+                                    <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden">
+                                </label>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3">
+                                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
+                                    Simpan ke Spreadsheet (Excel / Google Sheets)
+                                </h3>
+                                <p class="text-xs text-slate-500">Unduh seluruh data dalam 1 file Excel multi-sheet (<strong>.xlsx</strong>) atau kirim langsung ke Google Sheets Anda.</p>
+                                <button onclick="exportAllToExcel()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                                    <i data-lucide="sheet" class="w-4 h-4"></i> Download Semua Data (.xlsx)
+                                </button>
+                                <div class="pt-2 border-t border-slate-100 space-y-2">
+                                    <label class="block text-[11px] font-semibold text-slate-700">Google Sheets Web App URL (Opsional)</label>
+                                    <input id="gsheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                                    <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none pt-1">
+                                        <input id="autoSyncGsheetToggle" type="checkbox" onchange="toggleAutoSyncGsheet()" class="w-3.5 h-3.5 rounded text-brand-blue focus:ring-brand-blue">
+                                        <span>Auto-Sync Real-Time ke Google Sheets setiap ada perubahan</span>
+                                    </label>
+                                    <button onclick="syncToGoogleSheets()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-semibold transition-colors">
+                                        <i data-lucide="cloud-upload" class="w-4 h-4"></i> Kirim Data ke Google Sheets
+                                    </button>
+                                    <button onclick="openAppsScriptModal()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-semibold transition-colors">
+                                        <i data-lucide="code-2" class="w-4 h-4"></i> Lihat & Salin Kode Google Apps Script
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 gap-2 pt-2 border-t border-slate-100">
+                                    <button onclick="exportCSV('fleet')" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-left text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                        <span>Export Katalog Armada (CSV)</span> <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
+                                    </button>
+                                    <button onclick="exportCSV('orders')" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-left text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                        <span>Export Kontrak / Pesanan</span> <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
+                                    </button>
+                                    <button onclick="exportCSV('payments')" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-left text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                        <span>Export Laporan Pembayaran</span> <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-red-50/70 rounded-2xl p-6 border border-red-200/80 space-y-3">
+                                <h3 class="text-sm font-bold text-brand-red flex items-center gap-2">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                                    Zona Reset
+                                </h3>
+                                <p class="text-xs text-red-700/80">Kembalikan seluruh data armada, kontrak, lokasi, dan profil ke data awal.</p>
+                                <button onclick="openConfirmModal('Yakin ingin menghapus semua perubahan dan mengembalikan ke Data Awal?', resetAllData)" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-semibold transition-colors">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset ke Data Awal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT ARMADA -->
+    <div id="fleetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
+                <h3 id="fleetModalTitle" class="text-base font-bold">Tambah Armada Baru</h3>
+                <button onclick="closeModal('fleetModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="fleetForm" onsubmit="saveFleet(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="fleetId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Tipe Mobil</label>
+                    <input id="fleetName" type="text" required placeholder="Contoh: Toyota Innova Zenix Hybrid" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                        <select id="fleetCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="City Car / LCGC">City Car / LCGC</option>
+                            <option value="MPV Keluarga">MPV Keluarga</option>
+                            <option value="Executive MPV">Executive MPV</option>
+                            <option value="SUV Premium">SUV Premium</option>
+                            <option value="Minibus">Minibus</option>
+                            <option value="Luxury">Luxury</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Armada</label>
+                        <select id="fleetStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Disewa">Disewa</option>
+                            <option value="Servis">Servis</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plat / Kode</label>
+                        <input id="fleetPlate" type="text" required placeholder="DK 1288 BT" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Transmisi</label>
+                        <select id="fleetTransmission" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="Matic">Matic</option>
+                            <option value="Manual">Manual</option>
+                            <option value="Matic / Manual">Matic / Manual</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jml Unit</label>
+                        <input id="fleetUnits" type="number" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kapasitas Penumpang</label>
+                    <input id="fleetCapacity" type="text" required placeholder="7 Kursi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Harian</label>
+                        <input id="fleetDaily" type="number" required min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mingguan</label>
+                        <input id="fleetWeekly" type="number" required min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Bulanan</label>
+                        <input id="fleetMonthly" type="number" required min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('fleetModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold">Simpan Armada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT PESANAN -->
+    <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
+                <h3 id="orderModalTitle" class="text-base font-bold">Tambah Pesanan / Invoice Baru</h3>
+                <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="orderForm" onsubmit="saveOrder(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="orderId">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice No</label>
+                        <input id="orderInvoiceNo" type="text" required placeholder="12664" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice Date</label>
+                        <input id="orderInvoiceDate" type="text" required placeholder="9 September 2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No PO / Kontrak</label>
+                        <input id="orderContractNo" type="text" required placeholder="PO-AVRI-202609-0003" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Guest Name (Klien)</label>
+                        <input id="orderClient" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Klien</label>
+                        <input id="orderPic" type="text" required placeholder="622129328048" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Car Type (Grup/Mobil)</label>
+                        <input id="orderCar" list="fleetCarList" type="text" required placeholder="GROUP A" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        <datalist id="fleetCarList"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Plate Number</label>
+                        <input id="orderPlateNumber" type="text" required placeholder="DK 1096 FCA" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Service</label>
+                        <input id="orderService" type="text" required placeholder="LK REGULER" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+                        <input id="orderStart" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
+                        <input id="orderEnd" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">QTY (Unit)</label>
+                        <input id="orderUnits" type="number" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">City (Lokasi)</label>
+                        <input id="orderLocation" list="locationCityList" type="text" required placeholder="SURABAYA" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        <datalist id="locationCityList"></datalist>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Additional Charge</label>
+                        <input id="orderAdditionalCharge" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Price (IDR)</label>
+                        <input id="orderTotal" type="number" required min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Down Payment (DP)</label>
+                        <input id="orderDownPayment" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Paket / Status</label>
+                        <select id="orderPackage" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="Harian">Harian</option>
+                            <option value="Mingguan">Mingguan</option>
+                            <option value="Bulanan">Bulanan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Sewa</label>
+                        <select id="orderStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Dijadwalkan">Dijadwalkan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Note (Tampil di Invoice)</label>
+                        <input id="orderNotes" type="text" placeholder="Catatan tambahan (opsional)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold">Simpan Pesanan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT PEMBAYARAN -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 class="text-base font-bold">Edit Pembayaran & Invoice</h3>
+                <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="paymentForm" onsubmit="savePayment(event)" class="p-6 space-y-4">
+                <input type="hidden" id="payOrderId">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <p class="font-bold text-slate-900" id="payModalInvoiceNo">INV/...</p>
+                    <p class="text-slate-600 mt-0.5">Total Tagihan: <span id="payModalTotalText" class="font-bold text-brand-blue">Rp 0</span></p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pembayaran</label>
+                    <select id="payStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        <option value="Lunas">Lunas</option>
+                        <option value="DP">DP</option>
+                        <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                        <option value="Belum Bayar">Belum Bayar</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal DP / Terbayar</label>
+                        <input id="payPaidAmount" type="number" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Bayar</label>
+                        <input id="payDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Metode Pembayaran</label>
+                    <select id="payMethod" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                        <option value="Invoice Korporat / NET 30">Invoice Korporat / NET 30</option>
+                        <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+                        <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
+                        <option value="Transfer Bank BNI">Transfer Bank BNI</option>
+                        <option value="Virtual Account">Virtual Account</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">No. Rekening Tujuan</label>
+                    <input id="payBankAccount" type="text" placeholder="BCA 772-091-8820" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('paymentModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold">Simpan Pembayaran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT LOKASI -->
+    <div id="locationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 id="locationModalTitle" class="text-base font-bold">Tambah Lokasi Cabang</h3>
+                <button onclick="closeModal('locationModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="locationForm" onsubmit="saveLocation(event)" class="p-6 space-y-4">
+                <input type="hidden" id="locId">
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kota / Area</label>
+                        <input id="locCity" type="text" required placeholder="Contoh: Denpasar / Bali" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Armada Standby (Unit)</label>
+                        <input id="locUnits" type="number" min="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Hub / Bandara</label>
+                    <input id="locHub" type="text" required placeholder="Bandara Ngurah Rai Hub" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Cabang</label>
+                    <input id="locAddress" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama PIC</label>
+                        <input id="locPic" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+                        <input id="locWa" type="text" required placeholder="0812..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Biaya Delivery</label>
+                        <input id="locDeliveryFee" type="number" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('locationModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold">Simpan Lokasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PREVIEW PRINT A4 INVOICE / KONTRAK -->
+    <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden my-auto">
+            <div class="px-6 py-3.5 bg-navy-900 text-white flex items-center justify-between no-print">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4 text-blue-400"></i>
+                    Pratinjau Invoice Resmi PT. BALIOH TRANS GLOBAL (A4 / PDF)
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-brand-blue hover:bg-brand-blueDark text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / Download PDF (A4)
+                    </button>
+                    <button onclick="closeModal('printModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div id="printArea" class="p-6 sm:p-8 bg-white text-slate-900"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: KODE GOOGLE APPS SCRIPT -->
+    <div id="appsScriptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
+                <h3 class="text-base font-bold flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4 h-4 text-blue-400"></i>
+                    Kode Google Apps Script (Siap Copy-Paste)
+                </h3>
+                <button onclick="closeModal('appsScriptModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <ol class="text-xs text-slate-600 list-decimal pl-5 space-y-1">
+                    <li>Buka <strong>Google Sheets</strong>, lalu klik menu <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                    <li>Hapus kode bawaan, lalu klik tombol <strong>Salin Kode</strong> di bawah dan <strong>Paste</strong>.</li>
+                    <li>Klik <strong>Save</strong>, lalu <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+                    <li>Salin <strong>Web app URL</strong> yang muncul ke kolom URL di menu <strong>Profil, Backup & Reset</strong>.</li>
+                </ol>
+                <textarea id="appsScriptCodeArea" readonly class="w-full h-72 font-mono text-[11px] bg-slate-900 text-emerald-300 p-4 rounded-xl border border-slate-700 focus:outline-none"></textarea>
+                <div class="flex justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('appsScriptModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Tutup</button>
+                    <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-sm font-semibold">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Salin Kode
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CUSTOM CONFIRMATION (No native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="w-11 h-11 rounded-full bg-red-50 text-brand-red flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Batal</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-sm font-semibold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[80] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-navy-900 text-white text-sm font-medium shadow-xl border border-slate-700 fade-in">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toastMsg">Berhasil disimpan</span>
+    </div>
+
+    <script>
+        // --- DEFAULT DATA ---
+        const DEFAULT_PROFILE = {
+            companyName: 'PT. BALIOH TRANS GLOBAL',
+            tagline: 'SEWA MOBIL SELURUH INDONESIA',
+            address: 'Jl. Taman Sari No.88, Kelan, Tuban, Kec. Kuta, Kabupaten Badung, Bali 80361',
+            phone: '(0361) 9586888',
+            whatsapp: '+62 817-7608-0888',
+            web: 'www.balioh.com',
+            email: 'corporate@baliohtrans.co.id',
+            clientName: 'AVIS BALI by Asia Vehicle Rental Indonesia',
+            clientPhone: '622129328048',
+            clientPic: '622129328048',
+            signatory: 'MANAGER OPERASIONAL',
+            taxRate: 11,
+            bankName: 'Bank Central Asia',
+            bankNumber: '8580688897',
+            bankAccountName: 'BALIOH TRANS GLOBAL PT'
+        };
+
+        const DEFAULT_FLEET = [
+            { id: 'f1', name: 'GROUP A — Brio / Agya / Ayla (Final Deal)', category: 'City Car / LCGC', plate: 'DK 1096 FCA', transmission: 'Matic / Manual', capacity: '5 Kursi', units: 12, status: 'Tersedia', daily: 325000, weekly: 1950000, monthly: 4900000 },
+            { id: 'f2', name: 'GROUP B — Avanza / Xenia / Ertiga (Final Deal)', category: 'MPV Keluarga', plate: 'DK 1021 BT', transmission: 'Matic / Manual', capacity: '7 Kursi', units: 15, status: 'Tersedia', daily: 450000, weekly: 2600000, monthly: 6500000 },
+            { id: 'f3', name: 'GROUP C — Xpander / Veloz / Stargazer (Final Deal)', category: 'MPV Keluarga', plate: 'DK 1544 BT', transmission: 'Matic', capacity: '7 Kursi', units: 10, status: 'Tersedia', daily: 500000, weekly: 2900000, monthly: 7200000 },
+            { id: 'f4', name: 'GROUP D — Innova Reborn (Final Deal)', category: 'Executive MPV', plate: 'B 2840 AVS', transmission: 'Matic', capacity: '7 Kursi', units: 9, status: 'Tersedia', daily: 700000, weekly: 4200000, monthly: 10500000 },
+            { id: 'f5', name: 'GROUP E — Innova Zenix Hybrid (Final Deal)', category: 'Executive MPV', plate: 'B 2841 AVS', transmission: 'Matic', capacity: '7 Kursi', units: 8, status: 'Disewa', daily: 850000, weekly: 5100000, monthly: 13000000 },
+            { id: 'f6', name: 'GROUP F — Fortuner VRZ / Pajero Sport (Final Deal)', category: 'SUV Premium', plate: 'B 1908 BTG', transmission: 'Matic', capacity: '7 Kursi', units: 5, status: 'Tersedia', daily: 1300000, weekly: 7600000, monthly: 19000000 },
+            { id: 'f7', name: 'GROUP G — HiAce Premio (Final Deal)', category: 'Minibus', plate: 'L 7710 BTG', transmission: 'Manual', capacity: '14 Kursi', units: 6, status: 'Disewa', daily: 1350000, weekly: 7800000, monthly: 18500000 },
+            { id: 'f8', name: 'GROUP H — Toyota New Alphard (Final Deal)', category: 'Luxury', plate: 'DK 1 VIP', transmission: 'Matic', capacity: '6 Kursi', units: 3, status: 'Tersedia', daily: 3200000, weekly: 19000000, monthly: 46000000 }
+        ];
+
+        const DEFAULT_LOCATIONS = [
+            { id: 'l1', city: 'Denpasar / Bali', hub: 'Bandara I Gusti Ngurah Rai', address: 'Jl. Airport Ngurah Rai No. 88, Tuban, Kuta', pic: 'I Made Surya', wa: '081234567801', units: 28, deliveryFee: 0 },
+            { id: 'l2', city: 'Jakarta', hub: 'Bandara Soekarno-Hatta & Jaksel', address: 'Jl. Metro Pondok Indah No. 12, Jakarta Selatan', pic: 'Budi Santoso', wa: '081234567802', units: 35, deliveryFee: 150000 },
+            { id: 'l3', city: 'Surabaya', hub: 'Bandara Internasional Juanda', address: 'Jl. Ir. H. Juanda No. 105, Sidoarjo', pic: 'Rizal Hakim', wa: '081234567803', units: 18, deliveryFee: 100000 },
+            { id: 'l4', city: 'Bandung', hub: 'Hub Pasteur & Bandara Husein', address: 'Jl. Dr. Djunjunan No. 142, Bandung', pic: 'Dede Kurniawan', wa: '081234567804', units: 14, deliveryFee: 100000 },
+            { id: 'l5', city: 'Yogyakarta', hub: 'Bandara YIA & Adisucipto', address: 'Jl. Laksda Adisucipto Km. 8, Sleman', pic: 'Agus Prasetyo', wa: '081234567805', units: 12, deliveryFee: 75000 },
+            { id: 'l6', city: 'Medan', hub: 'Bandara Kualanamu', address: 'Jl. Arteri Kualanamu No. 33, Deli Serdang', pic: 'Fajar Siregar', wa: '081234567806', units: 10, deliveryFee: 150000 },
+            { id: 'l7', city: 'Makassar', hub: 'Bandara Sultan Hasanuddin', address: 'Jl. Poros Bandara Baru No. 18, Maros', pic: 'Andi Rahmat', wa: '081234567807', units: 11, deliveryFee: 125000 },
+            { id: 'l8', city: 'Lombok', hub: 'Bandara Zainuddin Abdul Madjid', address: 'Jl. Bypass Bandara Lombok, Praya, NTB', pic: 'Lalu Saputra', wa: '081234567808', units: 9, deliveryFee: 100000 }
+        ];
+
+        const DEFAULT_ORDERS = [
+            {
+                id: 'o1',
+                invoiceNo: '12664',
+                invoiceDate: '9 September 2026',
+                contractNo: 'PO-AVRI-202609-0003',
+                client: 'AVIS BALI by Asia Vehicle Rental Indonesia',
+                pic: '622129328048',
+                car: 'GROUP A',
+                plateNumber: 'DK 1096 FCA',
+                service: 'LK REGULER',
+                units: 1,
+                package: 'Harian',
+                startDate: '2026-09-04',
+                endDate: '2026-09-06',
+                location: 'SURABAYA',
+                additionalCharge: 0,
+                total: 950000,
+                status: 'Aktif',
+                notes: '',
+                paymentStatus: 'Belum Bayar',
+                paidAmount: 0,
+                paymentDate: '',
+                paymentMethod: 'Transfer Bank BCA',
+                bankAccount: '8580688897'
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let profileData = JSON.parse(localStorage.getItem('btg_v3_profile')) || DEFAULT_PROFILE;
+        let fleetData = JSON.parse(localStorage.getItem('btg_v3_fleet')) || DEFAULT_FLEET;
+        let ordersData = JSON.parse(localStorage.getItem('btg_v3_orders')) || DEFAULT_ORDERS;
+        let locationsData = JSON.parse(localStorage.getItem('btg_v3_locations')) || DEFAULT_LOCATIONS;
+        let fleetViewMode = 'table';
+
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+        let pendingConfirmAction = null;
+
+        function saveToStorage() {
+            localStorage.setItem('btg_v3_profile', JSON.stringify(profileData));
+            localStorage.setItem('btg_v3_fleet', JSON.stringify(fleetData));
+            localStorage.setItem('btg_v3_orders', JSON.stringify(ordersData));
+            localStorage.setItem('btg_v3_locations', JSON.stringify(locationsData));
+            if (localStorage.getItem('btg_v3_autosync') === '1' && localStorage.getItem('btg_v3_gsheet_url')) {
+                syncToGoogleSheets(true);
+            }
+        }
+
+        // --- HELPERS & UI CONTROLS ---
+        function formatIDR(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openConfirmModal(message, onConfirm) {
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const okBtn = document.getElementById('confirmOkBtn');
+            okBtn.onclick = () => {
+                closeModal('confirmModal');
+                if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+                pendingConfirmAction = null;
+            };
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        const TAB_TITLES = {
+            overview: 'Ringkasan & Grafik',
+            fleet: 'Katalog Armada & Tarif',
+            orders: 'Pesanan / Kontrak Sewa',
+            payments: 'Pembayaran & Invoice',
+            locations: 'Jaringan Lokasi & Cabang',
+            settings: 'Profil, Backup & Reset'
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-brand-blue text-white shadow-md shadow-blue-900/30';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all duration-200';
+                }
+            });
+
+            document.getElementById('pageTitle').textContent = TAB_TITLES[tabName] || 'Dashboard';
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+
+            if (tabName === 'overview') renderOverview();
+            lucide.createIcons();
+        }
+
+        function getFleetStatusBadge(status) {
+            const map = {
+                'Tersedia': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Disewa': 'bg-blue-50 text-brand-blue border-blue-200',
+                'Servis': 'bg-amber-50 text-amber-700 border-amber-200'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+        }
+
+        function getOrderStatusBadge(status) {
+            const map = {
+                'Aktif': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Dijadwalkan': 'bg-blue-50 text-brand-blue border-blue-200',
+                'Selesai': 'bg-slate-100 text-slate-700 border-slate-200',
+                'Dibatalkan': 'bg-red-50 text-brand-red border-red-200'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+        }
+
+        function getPaymentStatusBadge(status) {
+            const map = {
+                'Lunas': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'DP': 'bg-blue-50 text-brand-blue border-blue-200',
+                'Menunggu Verifikasi': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Belum Bayar': 'bg-red-50 text-brand-red border-red-200'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+        }
+
+        // --- PROFILE & SETTINGS ---
+        function applyProfile() {
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+
+            setText('sidebarCompanyName', profileData.companyName);
+            setText('sidebarFooterCompany', profileData.companyName);
+            setText('sidebarClientName', profileData.clientName);
+            setText('sidebarClientPic', 'PIC: ' + (profileData.clientPic || profileData.clientPhone || '-'));
+            setText('headerCompanyBadge', profileData.companyName);
+            setText('headerClientBadge', 'Klien: ' + profileData.clientName);
+            setText('calcTaxLabel', profileData.taxRate);
+            setText('calcTaxLabelInline', profileData.taxRate);
+
+            setVal('profCompanyName', profileData.companyName);
+            setVal('profTagline', profileData.tagline);
+            setVal('profAddress', profileData.address);
+            setVal('profPhone', profileData.phone);
+            setVal('profWhatsapp', profileData.whatsapp);
+            setVal('profWeb', profileData.web);
+            setVal('profEmail', profileData.email);
+            setVal('profTaxRate', profileData.taxRate);
+            setVal('profClientName', profileData.clientName);
+            setVal('profClientPhone', profileData.clientPhone);
+            setVal('profClientPic', profileData.clientPic);
+            setVal('profSignatory', profileData.signatory);
+            setVal('profBankName', profileData.bankName);
+            setVal('profBankNumber', profileData.bankNumber);
+            setVal('profBankAccountName', profileData.bankAccountName);
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            profileData = {
+                companyName: document.getElementById('profCompanyName').value.trim(),
+                tagline: document.getElementById('profTagline').value.trim(),
+                address: document.getElementById('profAddress').value.trim(),
+                phone: document.getElementById('profPhone').value.trim(),
+                whatsapp: document.getElementById('profWhatsapp').value.trim(),
+                web: document.getElementById('profWeb').value.trim(),
+                email: document.getElementById('profEmail').value.trim(),
+                taxRate: Number(document.getElementById('profTaxRate').value) || 0,
+                clientName: document.getElementById('profClientName').value.trim(),
+                clientPhone: document.getElementById('profClientPhone').value.trim(),
+                clientPic: document.getElementById('profClientPic').value.trim(),
+                signatory: document.getElementById('profSignatory').value.trim(),
+                bankName: document.getElementById('profBankName').value.trim(),
+                bankNumber: document.getElementById('profBankNumber').value.trim(),
+                bankAccountName: document.getElementById('profBankAccountName').value.trim()
+            };
+            saveToStorage();
+            refreshAllViews();
+            showToast('Profil perusahaan & klien berhasil disimpan');
+        }
+
+        function resetAllData() {
+            profileData = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+            fleetData = JSON.parse(JSON.stringify(DEFAULT_FLEET));
+            ordersData = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+            locationsData = JSON.parse(JSON.stringify(DEFAULT_LOCATIONS));
+            saveToStorage();
+            refreshAllViews();
+            showToast('Seluruh data telah dikembalikan ke Data Awal');
+        }
+
+        function populateSelectOptions() {
+            const calcCar = document.getElementById('calcCar');
+            if (calcCar) {
+                const prev = calcCar.value;
+                calcCar.innerHTML = fleetData.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+                if (prev && fleetData.some(f => f.id === prev)) calcCar.value = prev;
+            }
+            const calcLoc = document.getElementById('calcLocation');
+            if (calcLoc) {
+                const prev = calcLoc.value;
+                calcLoc.innerHTML = locationsData.map(l => `<option value="${l.city}">${l.city}</option>`).join('');
+                if (prev && locationsData.some(l => l.city === prev)) calcLoc.value = prev;
+            }
+            const carList = document.getElementById('fleetCarList');
+            if (carList) {
+                carList.innerHTML = fleetData.map(f => `<option value="${f.name}"></option>`).join('');
+            }
+            const cityList = document.getElementById('locationCityList');
+            if (cityList) {
+                cityList.innerHTML = locationsData.map(l => `<option value="${l.city.toUpperCase()}"></option>`).join('');
+            }
+        }
+
+        // --- OVERVIEW & CHARTS ---
+        function renderOverview() {
+            const totalRevenue = ordersData.reduce((acc, o) => acc + Number(o.total || 0), 0);
+            const totalPaid = ordersData.reduce((acc, o) => acc + Number(o.paidAmount || 0), 0);
+            const totalUnits = fleetData.reduce((acc, f) => acc + Number(f.units || 0), 0);
+            const activeContracts = ordersData.filter(o => o.status === 'Aktif').length;
+            const pendingOrders = ordersData.filter(o => o.paymentStatus !== 'Lunas');
+            const pendingAmount = Math.max(0, totalRevenue - totalPaid);
+
+            document.getElementById('kpiTotalRevenue').textContent = formatIDR(totalRevenue);
+            document.getElementById('kpiPaidRevenueText').textContent = 'Terbayar: ' + formatIDR(totalPaid);
+            document.getElementById('kpiTotalFleetUnits').textContent = totalUnits + ' Unit';
+            document.getElementById('kpiFleetTypesText').textContent = fleetData.length + ' jenis kendaraan';
+            document.getElementById('kpiActiveContracts').textContent = activeContracts;
+            document.getElementById('kpiTotalOrdersText').textContent = `Dari ${ordersData.length} total kontrak`;
+            document.getElementById('kpiPendingAmount').textContent = formatIDR(pendingAmount);
+            document.getElementById('kpiPendingCount').textContent = `${pendingOrders.length} invoice belum lunas`;
+
+            const tbody = document.getElementById('overviewOrdersTbody');
+            const recent = ordersData.slice(0, 5);
+            tbody.innerHTML = recent.length ? recent.map(o => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5 whitespace-nowrap">
+                        <div class="font-bold text-slate-900">${o.contractNo}</div>
+                        <div class="text-[11px] text-slate-500">INV #${o.invoiceNo || '-'}</div>
+                    </td>
+                    <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-800">${o.client}</div>
+                        <div class="text-[11px] text-slate-500">${o.car} (${o.units} Unit)</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-700">${o.package}</td>
+                    <td class="px-5 py-3.5 text-slate-700">${o.location}</td>
+                    <td class="px-5 py-3.5 text-right font-bold text-slate-900 whitespace-nowrap">${formatIDR(o.total)}</td>
+                    <td class="px-5 py-3.5 text-center">${getPaymentStatusBadge(o.paymentStatus)}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada kontrak terdaftar.</td></tr>`;
+
+            // Charts
+            if (typeof Chart === 'undefined') return;
+
+            const pkgTotals = { 'Harian': 0, 'Mingguan': 0, 'Bulanan': 0 };
+            ordersData.forEach(o => {
+                if (pkgTotals[o.package] !== undefined) pkgTotals[o.package] += Number(o.total || 0);
+                else pkgTotals[o.package] = (pkgTotals[o.package] || 0) + Number(o.total || 0);
+            });
+
+            const barCtx = document.getElementById('revenueBarChart');
+            if (barCtx) {
+                if (barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(pkgTotals),
+                        datasets: [{
+                            label: 'Pendapatan (Rp)',
+                            data: Object.values(pkgTotals),
+                            backgroundColor: ['#2563eb', '#10b981', '#0f172a'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + (v / 1000).toLocaleString('id-ID') + 'k' } }
+                        }
+                    }
+                });
+            }
+
+            const payCounts = { 'Lunas': 0, 'DP': 0, 'Menunggu Verifikasi': 0, 'Belum Bayar': 0 };
+            ordersData.forEach(o => {
+                if (payCounts[o.paymentStatus] !== undefined) payCounts[o.paymentStatus]++;
+            });
+
+            const dCtx = document.getElementById('paymentDoughnutChart');
+            if (dCtx) {
+                if (doughnutChartInstance) doughnutChartInstance.destroy();
+                doughnutChartInstance = new Chart(dCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(payCounts),
+                        datasets: [{
+                            data: Object.values(payCounts),
+                            backgroundColor: ['#10b981', '#2563eb', '#f59e0b', '#dc2626'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        // --- QUICK CALCULATOR ---
+        function updateCalculator() {
+            const carId = document.getElementById('calcCar').value;
+            const pkg = document.getElementById('calcPackage').value;
+            const duration = Math.max(1, Number(document.getElementById('calcDuration').value) || 1);
+            const units = Math.max(1, Number(document.getElementById('calcUnits').value) || 1);
+            const includeTax = document.getElementById('calcIncludeTax').checked;
+
+            const car = fleetData.find(f => f.id === carId);
+            if (!car) return;
+
+            let rate = car.daily;
+            if (pkg === 'weekly') rate = car.weekly;
+            else if (pkg === 'monthly') rate = car.monthly;
+
+            const subtotal = rate * duration * units;
+            const tax = includeTax ? subtotal * (Number(profileData.taxRate || 0) / 100) : 0;
+            const grandTotal = subtotal + tax;
+
+            document.getElementById('calcSubtotal').textContent = formatIDR(subtotal);
+            document.getElementById('calcGrandTotal').textContent = formatIDR(grandTotal);
+        }
+
+        // --- FLEET CRUD & RENDERING ---
+        function setFleetView(mode) {
+            fleetViewMode = mode;
+            const tableView = document.getElementById('fleetTableView');
+            const gridView = document.getElementById('fleetGridView');
+            const btnTable = document.getElementById('btnFleetTable');
+            const btnGrid = document.getElementById('btnFleetGrid');
+
+            if (mode === 'table') {
+                tableView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                btnTable.className = 'p-1.5 rounded-lg bg-slate-100 text-slate-900';
+                btnGrid.className = 'p-1.5 rounded-lg text-slate-500 hover:text-slate-900';
+            } else {
+                tableView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                btnGrid.className = 'p-1.5 rounded-lg bg-slate-100 text-slate-900';
+                btnTable.className = 'p-1.5 rounded-lg text-slate-500 hover:text-slate-900';
+            }
+            renderFleet();
+        }
+
+        function renderFleet() {
+            const q = (document.getElementById('fleetSearch').value || '').toLowerCase();
+            const cat = document.getElementById('fleetCategoryFilter').value;
+            const st = document.getElementById('fleetStatusFilter').value;
+
+            const filtered = fleetData.filter(f => {
+                const matchQ = !q || f.name.toLowerCase().includes(q) || f.plate.toLowerCase().includes(q) || f.transmission.toLowerCase().includes(q);
+                const matchCat = cat === 'Semua' || f.category === cat;
+                const matchSt = st === 'Semua' || f.status === st;
+                return matchQ && matchCat && matchSt;
+            });
+
+            const tbody = document.getElementById('fleetTbody');
+            tbody.innerHTML = filtered.length ? filtered.map(f => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="font-bold text-slate-900">${f.name}</div>
+                        <div class="text-[11px] text-slate-500">${f.category} &bull; ${f.transmission} &bull; ${f.capacity}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-slate-800">${f.plate}</div>
+                        <div class="text-[11px] text-slate-500">${f.units} Unit</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-center">${getFleetStatusBadge(f.status)}</td>
+                    <td class="px-4 py-3.5 text-right font-medium text-slate-700 whitespace-nowrap">${formatIDR(f.daily)}</td>
+                    <td class="px-4 py-3.5 text-right font-medium text-slate-700 whitespace-nowrap">${formatIDR(f.weekly)}</td>
+                    <td class="px-4 py-3.5 text-right font-bold text-brand-blue whitespace-nowrap">${formatIDR(f.monthly)}</td>
+                    <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                        <button onclick="openFleetModal('${f.id}')" title="Edit Armada" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-blue hover:bg-blue-50 transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openConfirmModal('Hapus armada ${f.name}?', () => deleteFleet('${f.id}'))" title="Hapus Armada" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-red hover:bg-red-50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada armada yang cocok dengan filter.</td></tr>`;
+
+            const grid = document.getElementById('fleetGridView');
+            grid.innerHTML = filtered.length ? filtered.map(f => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-blue bg-blue-50 px-2 py-0.5 rounded-md">${f.category}</span>
+                                <h4 class="text-base font-bold text-slate-900 mt-1.5">${f.name}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">${f.plate} &bull; ${f.transmission} &bull; ${f.capacity} &bull; ${f.units} Unit</p>
+                            </div>
+                            ${getFleetStatusBadge(f.status)}
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <p class="text-[10px] text-slate-500 uppercase font-semibold">Harian</p>
+                                <p class="text-xs font-bold text-slate-800 mt-0.5">${formatIDR(f.daily)}</p>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <p class="text-[10px] text-slate-500 uppercase font-semibold">Mingguan</p>
+                                <p class="text-xs font-bold text-slate-800 mt-0.5">${formatIDR(f.weekly)}</p>
+                            </div>
+                            <div class="bg-blue-50/70 rounded-xl p-2">
+                                <p class="text-[10px] text-brand-blue uppercase font-semibold">Bulanan</p>
+                                <p class="text-xs font-bold text-brand-blue mt-0.5">${formatIDR(f.monthly)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="openFleetModal('${f.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="openConfirmModal('Hapus armada ${f.name}?', () => deleteFleet('${f.id}'))" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-brand-red hover:bg-red-50">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('') : `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">Tidak ada armada yang cocok dengan filter.</div>`;
+
+            lucide.createIcons();
+        }
+
+        function openFleetModal(id = null) {
+            document.getElementById('fleetForm').reset();
+            if (id) {
+                const f = fleetData.find(x => x.id === id);
+                if (!f) return;
+                document.getElementById('fleetModalTitle').textContent = 'Edit Armada — ' + f.name;
+                document.getElementById('fleetId').value = f.id;
+                document.getElementById('fleetName').value = f.name;
+                document.getElementById('fleetCategory').value = f.category;
+                document.getElementById('fleetStatus').value = f.status;
+                document.getElementById('fleetPlate').value = f.plate;
+                document.getElementById('fleetTransmission').value = f.transmission;
+                document.getElementById('fleetUnits').value = f.units;
+                document.getElementById('fleetCapacity').value = f.capacity;
+                document.getElementById('fleetDaily').value = f.daily;
+                document.getElementById('fleetWeekly').value = f.weekly;
+                document.getElementById('fleetMonthly').value = f.monthly;
+            } else {
+                document.getElementById('fleetModalTitle').textContent = 'Tambah Armada Baru';
+                document.getElementById('fleetId').value = '';
+            }
+            const modal = document.getElementById('fleetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveFleet(e) {
+            e.preventDefault();
+            const id = document.getElementById('fleetId').value;
+            const item = {
+                id: id || 'f' + Date.now(),
+                name: document.getElementById('fleetName').value.trim(),
+                category: document.getElementById('fleetCategory').value,
+                status: document.getElementById('fleetStatus').value,
+                plate: document.getElementById('fleetPlate').value.trim(),
+                transmission: document.getElementById('fleetTransmission').value,
+                units: Number(document.getElementById('fleetUnits').value) || 1,
+                capacity: document.getElementById('fleetCapacity').value.trim(),
+                daily: Number(document.getElementById('fleetDaily').value) || 0,
+                weekly: Number(document.getElementById('fleetWeekly').value) || 0,
+                monthly: Number(document.getElementById('fleetMonthly').value) || 0
+            };
+
+            if (id) {
+                const idx = fleetData.findIndex(x => x.id === id);
+                if (idx !== -1) fleetData[idx] = item;
+                showToast('Data armada berhasil diperbarui');
+            } else {
+                fleetData.push(item);
+                showToast('Armada baru berhasil ditambahkan');
+            }
+            saveToStorage();
+            closeModal('fleetModal');
+            refreshAllViews();
+        }
+
+        function deleteFleet(id) {
+            fleetData = fleetData.filter(x => x.id !== id);
+            saveToStorage();
+            refreshAllViews();
+            showToast('Armada berhasil dihapus');
+        }
+
+        // --- IMPORT FLEET QUOTATION FROM CSV ---
+        function importFleetCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+                    if (lines.length < 2) {
+                        showToast('File CSV kosong atau tidak memiliki data');
+                        return;
+                    }
+                    const imported = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        // Parse CSV line supporting quoted values
+                        const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
+                        const clean = cols.map(c => c.replace(/^"|"$/g, '').trim());
+                        if (!clean[1] && !clean[0]) continue;
+                        imported.push({
+                            id: clean[0] || ('f' + Date.now() + i),
+                            name: clean[1] || clean[0],
+                            category: clean[2] || 'MPV Keluarga',
+                            plate: clean[3] || '-',
+                            transmission: clean[4] || 'Matic',
+                            capacity: clean[5] || '7 Kursi',
+                            units: Number(clean[6]) || 1,
+                            status: clean[7] || 'Tersedia',
+                            daily: Number(String(clean[8] || 0).replace(/[^0-9]/g, '')) || 0,
+                            weekly: Number(String(clean[9] || 0).replace(/[^0-9]/g, '')) || 0,
+                            monthly: Number(String(clean[10] || 0).replace(/[^0-9]/g, '')) || 0
+                        });
+                    }
+                    if (imported.length > 0) {
+                        fleetData = imported;
+                        saveToStorage();
+                        refreshAllViews();
+                        showToast(`${imported.length} armada dari Quotation CSV berhasil diimpor`);
+                    } else {
+                        showToast('Tidak ada baris data valid di CSV');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file CSV Quotation');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- ORDERS CRUD & RENDERING ---
+        function resetOrderDateFilter() {
+            document.getElementById('orderDateFrom').value = '';
+            document.getElementById('orderDateTo').value = '';
+            renderOrdersTable();
+        }
+
+        function getFilteredOrders() {
+            const q = (document.getElementById('orderSearch').value || '').toLowerCase();
+            const st = document.getElementById('orderStatusFilter').value;
+            const dateFrom = document.getElementById('orderDateFrom').value;
+            const dateTo = document.getElementById('orderDateTo').value;
+
+            return ordersData.filter(o => {
+                const matchQ = !q ||
+                    (o.contractNo || '').toLowerCase().includes(q) ||
+                    (o.invoiceNo || '').toLowerCase().includes(q) ||
+                    (o.client || '').toLowerCase().includes(q) ||
+                    (o.car || '').toLowerCase().includes(q) ||
+                    (o.plateNumber || '').toLowerCase().includes(q) ||
+                    (o.location || '').toLowerCase().includes(q);
+                const matchSt = st === 'Semua' || o.status === st;
+                const matchFrom = !dateFrom || (o.startDate && o.startDate >= dateFrom);
+                const matchTo = !dateTo || (o.startDate && o.startDate <= dateTo);
+                return matchQ && matchSt && matchFrom && matchTo;
+            });
+        }
+
+        function renderOrdersTable() {
+            const filtered = getFilteredOrders();
+
+            const rekapTotal = filtered.reduce((acc, o) => acc + Number(o.total || 0), 0);
+            const rekapPaid = filtered.reduce((acc, o) => acc + Number(o.paidAmount || 0), 0);
+            document.getElementById('rekapOrderCount').textContent = filtered.length + ' Kontrak';
+            document.getElementById('rekapOrderTotal').textContent = formatIDR(rekapTotal);
+            document.getElementById('rekapOrderPaid').textContent = formatIDR(rekapPaid);
+
+            const tbody = document.getElementById('ordersTbody');
+            tbody.innerHTML = filtered.length ? filtered.map(o => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="font-bold text-slate-900">${o.contractNo}</div>
+                        <div class="text-[11px] text-slate-500">INV #${o.invoiceNo || '-'}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-slate-800">${o.client}</div>
+                        <div class="text-[11px] text-slate-500">Phone: ${o.pic || '-'}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-slate-800">${o.car} (${o.units} Unit)</div>
+                        <div class="text-[11px] text-slate-500">${o.plateNumber || '-'} &bull; ${o.service || '-'} &bull; ${o.package}</div>
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="text-slate-700 font-medium">${o.startDate} s/d ${o.endDate}</div>
+                        <div class="text-[11px] text-slate-500">${o.location}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-right font-bold text-slate-900 whitespace-nowrap">${formatIDR(o.total)}</td>
+                    <td class="px-4 py-3.5 text-center">${getOrderStatusBadge(o.status)}</td>
+                    <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                        <button onclick="openPrintInvoice('${o.id}')" title="Cetak Invoice A4 PDF" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openNewOrderModal('${o.id}')" title="Edit Pesanan" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-blue hover:bg-blue-50 transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openConfirmModal('Hapus kontrak ${o.contractNo}?', () => deleteOrder('${o.id}'))" title="Hapus Pesanan" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-red hover:bg-red-50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada data pesanan/kontrak.</td></tr>`;
+
+            lucide.createIcons();
+        }
+
+        function openNewOrderModal(id = null) {
+            document.getElementById('orderForm').reset();
+            if (id) {
+                const o = ordersData.find(x => x.id === id);
+                if (!o) return;
+                document.getElementById('orderModalTitle').textContent = 'Edit Pesanan — ' + o.contractNo;
+                document.getElementById('orderId').value = o.id;
+                document.getElementById('orderInvoiceNo').value = o.invoiceNo || '';
+                document.getElementById('orderInvoiceDate').value = o.invoiceDate || '';
+                document.getElementById('orderContractNo').value = o.contractNo || '';
+                document.getElementById('orderClient').value = o.client || '';
+                document.getElementById('orderPic').value = o.pic || '';
+                document.getElementById('orderCar').value = o.car || '';
+                document.getElementById('orderPlateNumber').value = o.plateNumber || '';
+                document.getElementById('orderService').value = o.service || '';
+                document.getElementById('orderStart').value = o.startDate || '';
+                document.getElementById('orderEnd').value = o.endDate || '';
+                document.getElementById('orderUnits').value = o.units || 1;
+                document.getElementById('orderLocation').value = o.location || '';
+                document.getElementById('orderAdditionalCharge').value = o.additionalCharge || 0;
+                document.getElementById('orderTotal').value = o.total || 0;
+                document.getElementById('orderDownPayment').value = o.paidAmount || 0;
+                document.getElementById('orderPackage').value = o.package || 'Harian';
+                document.getElementById('orderStatus').value = o.status || 'Aktif';
+                document.getElementById('orderNotes').value = o.notes || '';
+            } else {
+                const today = new Date();
+                const iso = today.toISOString().split('T')[0];
+                document.getElementById('orderModalTitle').textContent = 'Tambah Pesanan / Invoice Baru';
+                document.getElementById('orderId').value = '';
+                document.getElementById('orderInvoiceNo').value = String(12665 + ordersData.length);
+                document.getElementById('orderInvoiceDate').value = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                document.getElementById('orderContractNo').value = `PO-AVRI-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}-${String(ordersData.length + 1).padStart(4, '0')}`;
+                document.getElementById('orderClient').value = profileData.clientName;
+                document.getElementById('orderPic').value = profileData.clientPhone || profileData.clientPic || '';
+                document.getElementById('orderStart').value = iso;
+                document.getElementById('orderEnd').value = iso;
+                document.getElementById('orderService').value = 'LK REGULER';
+                document.getElementById('orderUnits').value = 1;
+                document.getElementById('orderAdditionalCharge').value = 0;
+                document.getElementById('orderDownPayment').value = 0;
+            }
+            const modal = document.getElementById('orderModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveOrder(e) {
+            e.preventDefault();
+            const id = document.getElementById('orderId').value;
+            const total = Number(document.getElementById('orderTotal').value) || 0;
+            const dp = Number(document.getElementById('orderDownPayment').value) || 0;
+
+            const existing = id ? ordersData.find(x => x.id === id) : null;
+            let payStatus = existing ? existing.paymentStatus : 'Belum Bayar';
+            if (dp >= total && total > 0) payStatus = 'Lunas';
+            else if (dp > 0 && dp < total) payStatus = 'DP';
+            else if (!existing) payStatus = 'Belum Bayar';
+
+            const item = {
+                id: id || 'o' + Date.now(),
+                invoiceNo: document.getElementById('orderInvoiceNo').value.trim(),
+                invoiceDate: document.getElementById('orderInvoiceDate').value.trim(),
+                contractNo: document.getElementById('orderContractNo').value.trim(),
+                client: document.getElementById('orderClient').value.trim(),
+                pic: document.getElementById('orderPic').value.trim(),
+                car: document.getElementById('orderCar').value.trim(),
+                plateNumber: document.getElementById('orderPlateNumber').value.trim(),
+                service: document.getElementById('orderService').value.trim(),
+                startDate: document.getElementById('orderStart').value,
+                endDate: document.getElementById('orderEnd').value,
+                units: Number(document.getElementById('orderUnits').value) || 1,
+                location: document.getElementById('orderLocation').value.trim(),
+                additionalCharge: Number(document.getElementById('orderAdditionalCharge').value) || 0,
+                total: total,
+                paidAmount: dp,
+                package: document.getElementById('orderPackage').value,
+                status: document.getElementById('orderStatus').value,
+                notes: document.getElementById('orderNotes').value.trim(),
+                paymentStatus: payStatus,
+                paymentDate: existing ? existing.paymentDate : '',
+                paymentMethod: existing ? existing.paymentMethod : 'Transfer Bank BCA',
+                bankAccount: existing ? existing.bankAccount : (profileData.bankNumber || '8580688897')
+            };
+
+            if (id) {
+                const idx = ordersData.findIndex(x => x.id === id);
+                if (idx !== -1) ordersData[idx] = item;
+                showToast('Pesanan berhasil diperbarui');
+            } else {
+                ordersData.unshift(item);
+                showToast('Pesanan baru berhasil ditambahkan');
+            }
+            saveToStorage();
+            closeModal('orderModal');
+            refreshAllViews();
+        }
+
+        function deleteOrder(id) {
+            ordersData = ordersData.filter(x => x.id !== id);
+            saveToStorage();
+            refreshAllViews();
+            showToast('Pesanan berhasil dihapus');
+        }
+
+        // --- PAYMENTS CRUD & RENDERING ---
+        function renderPaymentsTable() {
+            const st = document.getElementById('paymentStatusFilter').value;
+            const totalBilling = ordersData.reduce((acc, o) => acc + Number(o.total || 0), 0);
+            const totalPaid = ordersData.reduce((acc, o) => acc + Number(o.paidAmount || 0), 0);
+            const totalUnpaid = Math.max(0, totalBilling - totalPaid);
+
+            document.getElementById('payTotalBilling').textContent = formatIDR(totalBilling);
+            document.getElementById('payTotalPaid').textContent = formatIDR(totalPaid);
+            document.getElementById('payTotalUnpaid').textContent = formatIDR(totalUnpaid);
+
+            const filtered = ordersData.filter(o => st === 'Semua' || o.paymentStatus === st);
+            const tbody = document.getElementById('paymentsTbody');
+            tbody.innerHTML = filtered.length ? filtered.map(o => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="font-bold text-slate-900">INV #${o.invoiceNo || '-'}</div>
+                        <div class="text-[11px] text-slate-500">${o.contractNo}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-slate-800">${o.client}</div>
+                        <div class="text-[11px] text-slate-500">${o.invoiceDate || '-'}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-right font-bold text-slate-900 whitespace-nowrap">${formatIDR(o.total)}</td>
+                    <td class="px-4 py-3.5 text-right font-semibold text-emerald-700 whitespace-nowrap">${formatIDR(o.paidAmount)}</td>
+                    <td class="px-4 py-3.5">
+                        <div class="text-slate-700 font-medium">${o.paymentMethod || '-'}</div>
+                        <div class="text-[11px] text-slate-500">${o.bankAccount || profileData.bankNumber || '-'}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-center">${getPaymentStatusBadge(o.paymentStatus)}</td>
+                    <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                        <button onclick="openPrintInvoice('${o.id}')" title="Cetak Invoice A4 PDF" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openPaymentModal('${o.id}')" title="Edit Pembayaran" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-blue hover:bg-blue-50 transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada data pembayaran.</td></tr>`;
+
+            lucide.createIcons();
+        }
+
+        function openPaymentModal(id) {
+            const o = ordersData.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('payOrderId').value = o.id;
+            document.getElementById('payModalInvoiceNo').textContent = `INV #${o.invoiceNo || '-'} (${o.contractNo})`;
+            document.getElementById('payModalTotalText').textContent = formatIDR(o.total);
+            document.getElementById('payStatus').value = o.paymentStatus || 'Belum Bayar';
+            document.getElementById('payPaidAmount').value = o.paidAmount || 0;
+            document.getElementById('payDate').value = o.paymentDate || '';
+            document.getElementById('payMethod').value = o.paymentMethod || 'Transfer Bank BCA';
+            document.getElementById('payBankAccount').value = o.bankAccount || profileData.bankNumber || '';
+
+            const modal = document.getElementById('paymentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function savePayment(e) {
+            e.preventDefault();
+            const id = document.getElementById('payOrderId').value;
+            const idx = ordersData.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            ordersData[idx].paymentStatus = document.getElementById('payStatus').value;
+            ordersData[idx].paidAmount = Number(document.getElementById('payPaidAmount').value) || 0;
+            ordersData[idx].paymentDate = document.getElementById('payDate').value;
+            ordersData[idx].paymentMethod = document.getElementById('payMethod').value;
+            ordersData[idx].bankAccount = document.getElementById('payBankAccount').value.trim();
+            saveToStorage();
+            closeModal('paymentModal');
+            refreshAllViews();
+            showToast('Status pembayaran berhasil diperbarui');
+        }
+
+        // --- LOCATIONS CRUD & RENDERING ---
+        function renderLocations() {
+            const grid = document.getElementById('locationsGrid');
+            grid.innerHTML = locationsData.length ? locationsData.map(l => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-brand-blue"></i> ${l.city}
+                                </h4>
+                                <p class="text-xs font-medium text-blue-600 mt-0.5">${l.hub}</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${l.units} Unit</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">${l.address}</p>
+                        <div class="mt-3 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                            <p><span class="font-semibold text-slate-800">PIC:</span> ${l.pic} (${l.wa})</p>
+                            <p><span class="font-semibold text-slate-800">Biaya Delivery:</span> ${l.deliveryFee > 0 ? formatIDR(l.deliveryFee) : 'Gratis (Area Hub)'}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="openLocationModal('${l.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="openConfirmModal('Hapus lokasi ${l.city}?', () => deleteLocation('${l.id}'))" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-brand-red hover:bg-red-50">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('') : `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">Belum ada lokasi cabang.</div>`;
+
+            lucide.createIcons();
+        }
+
+        function openLocationModal(id = null) {
+            document.getElementById('locationForm').reset();
+            if (id) {
+                const l = locationsData.find(x => x.id === id);
+                if (!l) return;
+                document.getElementById('locationModalTitle').textContent = 'Edit Lokasi — ' + l.city;
+                document.getElementById('locId').value = l.id;
+                document.getElementById('locCity').value = l.city;
+                document.getElementById('locHub').value = l.hub;
+                document.getElementById('locAddress').value = l.address;
+                document.getElementById('locPic').value = l.pic;
+                document.getElementById('locWa').value = l.wa;
+                document.getElementById('locUnits').value = l.units;
+                document.getElementById('locDeliveryFee').value = l.deliveryFee;
+            } else {
+                document.getElementById('locationModalTitle').textContent = 'Tambah Lokasi Cabang';
+                document.getElementById('locId').value = '';
+            }
+            const modal = document.getElementById('locationModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveLocation(e) {
+            e.preventDefault();
+            const id = document.getElementById('locId').value;
+            const item = {
+                id: id || 'l' + Date.now(),
+                city: document.getElementById('locCity').value.trim(),
+                hub: document.getElementById('locHub').value.trim(),
+                address: document.getElementById('locAddress').value.trim(),
+                pic: document.getElementById('locPic').value.trim(),
+                wa: document.getElementById('locWa').value.trim(),
+                units: Number(document.getElementById('locUnits').value) || 0,
+                deliveryFee: Number(document.getElementById('locDeliveryFee').value) || 0
+            };
+            if (id) {
+                const idx = locationsData.findIndex(x => x.id === id);
+                if (idx !== -1) locationsData[idx] = item;
+                showToast('Data lokasi berhasil diperbarui');
+            } else {
+                locationsData.push(item);
+                showToast('Lokasi baru berhasil ditambahkan');
+            }
+            saveToStorage();
+            closeModal('locationModal');
+            refreshAllViews();
+        }
+
+        function deleteLocation(id) {
+            locationsData = locationsData.filter(x => x.id !== id);
+            saveToStorage();
+            refreshAllViews();
+            showToast('Lokasi berhasil dihapus');
+        }
+
+        // --- PRINT INVOICE A4 PDF ---
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            if (isNaN(d)) return dateStr;
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function openPrintInvoice(id) {
+            const o = ordersData.find(x => x.id === id);
+            if (!o) return;
+            const grandTotal = Number(o.total || 0);
+            const dp = Number(o.paidAmount || 0);
+            const balance = Math.max(0, grandTotal - dp);
+
+            document.getElementById('printArea').innerHTML = `
+                <div class="font-sans text-slate-900">
+                    <!-- Header Logo & Address -->
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 62" class="h-12 w-auto" aria-label="Logo balioh.">
+                                    <path d="M6 46 C22 44, 34 32, 38 12 L52 12 C48 39, 32 54, 6 56 Z" fill="#0052A5"/>
+                                    <text x="58" y="45" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="800" fill="#111111" letter-spacing="-1">balioh</text>
+                                    <rect x="171" y="38" width="7" height="7" fill="#0052A5"/>
+                                    <text x="6" y="59" font-family="Inter, Arial, sans-serif" font-size="8.2" font-weight="700" fill="#1e293b" letter-spacing="1.65">SEWA MOBIL SELURUH INDONESIA</text>
+                                </svg>
+                            </div>
+                            <h2 class="text-base font-extrabold text-slate-900">${profileData.companyName}</h2>
+                            <p class="text-xs text-slate-700 max-w-xs leading-snug">${profileData.address}</p>
+                        </div>
+                        <div class="text-xs text-slate-800 space-y-0.5 sm:text-right pt-2 sm:pt-8">
+                            <p><span class="font-semibold">Tel :</span> ${profileData.phone}</p>
+                            <p><span class="font-semibold">WhatsApp :</span> ${profileData.whatsapp}</p>
+                            <p><span class="font-semibold">web :</span> ${profileData.web}</p>
+                        </div>
+                    </div>
+
+                    <!-- Blue Bar Title -->
+                    <div class="bg-[#1155cc] text-white text-center font-bold text-sm py-1.5 tracking-wide mb-4">
+                        INVOICE ${profileData.companyName}
+                    </div>
+
+                    <!-- Guest & Invoice Info -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-3">
+                        <div class="space-y-1">
+                            <div class="flex gap-2">
+                                <span class="font-bold w-24 shrink-0">Guest Name</span>
+                                <span>${o.client}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="font-bold w-24 shrink-0">Phone</span>
+                                <span>${o.pic || profileData.clientPhone}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1 sm:justify-self-end sm:w-64">
+                            <div class="flex justify-between gap-4">
+                                <span class="font-bold">Invoice No</span>
+                                <span class="font-semibold">${o.invoiceNo || '-'}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="font-bold">Invoice Date</span>
+                                <span>${o.invoiceDate || '-'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Details Bar -->
+                    <div class="bg-[#1155cc] text-white text-center font-bold text-xs py-1 tracking-wide">
+                        INVOICE DETAILS
+                    </div>
+                    <table class="w-full border-collapse text-xs mb-4">
+                        <thead>
+                            <tr class="bg-[#1c5fd4] text-white">
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Car Type</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Plate Number</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Service</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">No PO</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Start Date</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">End Date</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">QTY</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">City</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Additional Charge</th>
+                                <th class="border border-slate-300 px-2 py-2 text-center font-bold">Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="text-slate-900">
+                                <td class="border border-slate-400 px-2 py-2 font-medium">${o.car}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center">${o.plateNumber || '-'}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center">${o.service || '-'}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center font-bold">${o.contractNo}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center whitespace-nowrap">${formatShortDate(o.startDate)}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center whitespace-nowrap">${formatShortDate(o.endDate)}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center">${o.units}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-center">${o.location}</td>
+                                <td class="border border-slate-400 px-2 py-2 text-right">${o.additionalCharge > 0 ? formatIDR(o.additionalCharge) : ''}</td>
+                                <td class="border border-slate-400 px-2 py-2 font-bold whitespace-nowrap">
+                                    <div class="flex justify-between gap-2"><span>Rp</span><span>${Number(grandTotal).toLocaleString('id-ID')}</span></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Note & Totals -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs mb-6">
+                        <div>
+                            <p class="font-bold mb-1">Note:</p>
+                            <p class="text-slate-700 whitespace-pre-line">${o.notes || ''}</p>
+                        </div>
+                        <div class="sm:justify-self-end sm:w-72 space-y-1.5">
+                            <div class="flex justify-between font-bold">
+                                <span>Grand Total</span>
+                                <span>Rp${Number(grandTotal).toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="flex justify-between font-bold">
+                                <span>Down Payment</span>
+                                <span>Rp${Number(dp).toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="flex justify-between font-extrabold text-sm pt-1 border-t border-slate-300">
+                                <span>Total</span>
+                                <span>Rp${Number(balance).toLocaleString('id-ID')}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Details & Signature -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs items-end mt-6">
+                        <div class="space-y-1">
+                            <div class="flex gap-2">
+                                <span class="italic font-semibold w-32 shrink-0">Name Bank</span>
+                                <span class="font-bold">${profileData.bankName}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="italic font-semibold w-32 shrink-0">Account number</span>
+                                <span class="font-bold">${profileData.bankNumber}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="italic font-semibold w-32 shrink-0">Account Name</span>
+                                <span class="font-bold">${profileData.bankAccountName}</span>
+                            </div>
+                        </div>
+                        <div class="text-center sm:justify-self-end sm:w-64">
+                            <p class="font-bold uppercase mb-8">${profileData.signatory || 'MANAGER OPERASIONAL'}</p>
+                            <p class="font-extrabold text-blue-700 text-lg tracking-tight mb-1">balioh.</p>
+                            <p class="font-bold text-slate-900 border-t border-slate-300 pt-1">${profileData.companyName}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('printModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // --- EXPORT CSV & BACKUP / RESTORE JSON ---
+        function exportExcel(type) {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap, gunakan Export CSV');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            let rows = [];
+            let sheetName = 'Data';
+            let filename = 'export-balioh.xlsx';
+
+            if (type === 'orders') {
+                const list = getFilteredOrders();
+                rows = list.map(o => ({
+                    'Invoice No': o.invoiceNo || '-',
+                    'Invoice Date': o.invoiceDate || '-',
+                    'No PO / Kontrak': o.contractNo || '-',
+                    'Guest Name / Klien': o.client || '-',
+                    'Phone': o.pic || '-',
+                    'Car Type': o.car || '-',
+                    'Plate Number': o.plateNumber || '-',
+                    'Service': o.service || '-',
+                    'Start Date': o.startDate || '-',
+                    'End Date': o.endDate || '-',
+                    'QTY': o.units || 1,
+                    'City': o.location || '-',
+                    'Additional Charge': Number(o.additionalCharge || 0),
+                    'Total Price': Number(o.total || 0),
+                    'Down Payment': Number(o.paidAmount || 0),
+                    'Sisa Tagihan': Math.max(0, Number(o.total || 0) - Number(o.paidAmount || 0)),
+                    'Status Sewa': o.status || '-',
+                    'Status Bayar': o.paymentStatus || '-',
+                    'Note': o.notes || ''
+                }));
+                sheetName = 'Rekap Kontrak';
+                filename = `rekap-kontrak-balioh-${new Date().toISOString().split('T')[0]}.xlsx`;
+            }
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            XLSX.writeFile(wb, filename);
+            showToast(`Berhasil menyimpan ke ${filename}`);
+        }
+
+        function exportAllToExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap, coba beberapa saat lagi');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+
+            const ordersSheet = XLSX.utils.json_to_sheet(ordersData.map(o => ({
+                'Invoice No': o.invoiceNo || '-',
+                'Invoice Date': o.invoiceDate || '-',
+                'No PO / Kontrak': o.contractNo || '-',
+                'Klien': o.client || '-',
+                'Phone': o.pic || '-',
+                'Car Type': o.car || '-',
+                'Plate Number': o.plateNumber || '-',
+                'Service': o.service || '-',
+                'Start Date': o.startDate || '-',
+                'End Date': o.endDate || '-',
+                'QTY': o.units || 1,
+                'City': o.location || '-',
+                'Additional Charge': Number(o.additionalCharge || 0),
+                'Total Price': Number(o.total || 0),
+                'Down Payment': Number(o.paidAmount || 0),
+                'Sisa Tagihan': Math.max(0, Number(o.total || 0) - Number(o.paidAmount || 0)),
+                'Status Sewa': o.status || '-',
+                'Status Bayar': o.paymentStatus || '-',
+                'Metode Bayar': o.paymentMethod || '-',
+                'Rekening': o.bankAccount || '-',
+                'Note': o.notes || ''
+            })));
+            XLSX.utils.book_append_sheet(wb, ordersSheet, 'Pesanan & Invoice');
+
+            const fleetSheet = XLSX.utils.json_to_sheet(fleetData.map(f => ({
+                'ID': f.id,
+                'Nama Armada': f.name,
+                'Kategori': f.category,
+                'Plat / Kode': f.plate,
+                'Transmisi': f.transmission,
+                'Kapasitas': f.capacity,
+                'Jumlah Unit': f.units,
+                'Status': f.status,
+                'Tarif Harian': Number(f.daily || 0),
+                'Tarif Mingguan': Number(f.weekly || 0),
+                'Tarif Bulanan': Number(f.monthly || 0)
+            })));
+            XLSX.utils.book_append_sheet(wb, fleetSheet, 'Katalog Armada');
+
+            const locSheet = XLSX.utils.json_to_sheet(locationsData.map(l => ({
+                'Kota': l.city,
+                'Hub / Bandara': l.hub,
+                'Alamat': l.address,
+                'PIC': l.pic,
+                'WhatsApp': l.wa,
+                'Unit Standby': l.units,
+                'Biaya Delivery': Number(l.deliveryFee || 0)
+            })));
+            XLSX.utils.book_append_sheet(wb, locSheet, 'Lokasi Cabang');
+
+            const filename = `balioh-data-lengkap-${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+            showToast(`Semua data berhasil disimpan ke ${filename}`);
+        }
+
+        function toggleAutoSyncGsheet() {
+            const checked = document.getElementById('autoSyncGsheetToggle').checked;
+            localStorage.setItem('btg_v3_autosync', checked ? '1' : '0');
+            showToast(checked ? 'Auto-Sync Real-Time diaktifkan' : 'Auto-Sync Real-Time dinonaktifkan');
+        }
+
+        async function syncToGoogleSheets(silent = false) {
+            const url = (document.getElementById('gsheetUrlInput').value || localStorage.getItem('btg_v3_gsheet_url') || '').trim();
+            if (!url) {
+                if (!silent) showToast('Masukkan Google Sheets Web App URL terlebih dahulu');
+                return;
+            }
+            localStorage.setItem('btg_v3_gsheet_url', url);
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        updatedAt: new Date().toISOString(),
+                        company: profileData.companyName,
+                        orders: ordersData,
+                        fleet: fleetData,
+                        locations: locationsData
+                    })
+                });
+                if (!silent) showToast('Data berhasil dikirim ke Google Sheets');
+            } catch (err) {
+                if (!silent) showToast('Gagal mengirim ke Google Sheets. Periksa URL Web App Anda.');
+            }
+        }
+
+        const GOOGLE_APPS_SCRIPT_CODE = `function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const payload = JSON.parse(raw);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (Array.isArray(payload.orders)) {
+      const sheet = getOrCreateSheet(ss, 'Pesanan & Invoice');
+      sheet.clearContents();
+      sheet.appendRow([
+        'Invoice No', 'Invoice Date', 'No PO / Kontrak', 'Klien', 'Phone',
+        'Car Type', 'Plate Number', 'Service', 'Start Date', 'End Date',
+        'QTY', 'City', 'Additional Charge', 'Total Price', 'Down Payment',
+        'Sisa Tagihan', 'Status Sewa', 'Status Bayar', 'Metode Bayar', 'Rekening', 'Note'
+      ]);
+      payload.orders.forEach(function (o) {
+        const total = Number(o.total || 0);
+        const dp = Number(o.paidAmount || 0);
+        sheet.appendRow([
+          o.invoiceNo || '-', o.invoiceDate || '-', o.contractNo || '-', o.client || '-', o.pic || '-',
+          o.car || '-', o.plateNumber || '-', o.service || '-', o.startDate || '-', o.endDate || '-',
+          Number(o.units || 1), o.location || '-', Number(o.additionalCharge || 0), total, dp,
+          Math.max(0, total - dp), o.status || '-', o.paymentStatus || '-', o.paymentMethod || '-',
+          o.bankAccount || '-', o.notes || ''
+        ]);
+      });
+    }
+
+    if (Array.isArray(payload.fleet)) {
+      const sheet = getOrCreateSheet(ss, 'Katalog Armada');
+      sheet.clearContents();
+      sheet.appendRow([
+        'ID', 'Nama Armada', 'Kategori', 'Plat / Kode', 'Transmisi',
+        'Kapasitas', 'Jumlah Unit', 'Status', 'Tarif Harian', 'Tarif Mingguan', 'Tarif Bulanan'
+      ]);
+      payload.fleet.forEach(function (f) {
+        sheet.appendRow([
+          f.id || '', f.name || '', f.category || '', f.plate || '', f.transmission || '',
+          f.capacity || '', Number(f.units || 0), f.status || '', Number(f.daily || 0),
+          Number(f.weekly || 0), Number(f.monthly || 0)
+        ]);
+      });
+    }
+
+    if (Array.isArray(payload.locations)) {
+      const sheet = getOrCreateSheet(ss, 'Lokasi Cabang');
+      sheet.clearContents();
+      sheet.appendRow(['Kota', 'Hub / Bandara', 'Alamat', 'PIC', 'WhatsApp', 'Unit Standby', 'Biaya Delivery']);
+      payload.locations.forEach(function (l) {
+        sheet.appendRow([
+          l.city || '', l.hub || '', l.address || '', l.pic || '', l.wa || '',
+          Number(l.units || 0), Number(l.deliveryFee || 0)
+        ]);
+      });
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', updatedAt: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getOrCreateSheet(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  return sheet;
+}
+
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ready', app: 'PT. BALIOH TRANS GLOBAL Sync' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        function openAppsScriptModal() {
+            document.getElementById('appsScriptCodeArea').value = GOOGLE_APPS_SCRIPT_CODE;
+            const modal = document.getElementById('appsScriptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function copyAppsScriptCode() {
+            const area = document.getElementById('appsScriptCodeArea');
+            area.select();
+            navigator.clipboard.writeText(area.value).then(() => {
+                showToast('Kode Google Apps Script berhasil disalin');
+            }).catch(() => {
+                document.execCommand('copy');
+                showToast('Kode Google Apps Script berhasil disalin');
+            });
+        }
+
+        function exportCSV(type) {
+            let headers = [];
+            let rows = [];
+            let filename = 'export.csv';
+
+            if (type === 'fleet') {
+                headers = ['ID', 'Nama Armada', 'Kategori', 'Plat', 'Transmisi', 'Kapasitas', 'Unit', 'Status', 'Harian', 'Mingguan', 'Bulanan'];
+                rows = fleetData.map(f => [f.id, f.name, f.category, f.plate, f.transmission, f.capacity, f.units, f.status, f.daily, f.weekly, f.monthly]);
+                filename = 'katalog-armada-balioh.csv';
+            } else if (type === 'orders') {
+                const list = getFilteredOrders();
+                headers = ['Invoice No', 'No PO/Kontrak', 'Klien', 'Phone', 'Car Type', 'Plate', 'Service', 'Start Date', 'End Date', 'QTY', 'City', 'Total', 'Status Sewa', 'Status Bayar'];
+                rows = list.map(o => [o.invoiceNo, o.contractNo, o.client, o.pic, o.car, o.plateNumber, o.service, o.startDate, o.endDate, o.units, o.location, o.total, o.status, o.paymentStatus]);
+                filename = 'kontrak-pesanan-balioh.csv';
+            } else if (type === 'payments') {
+                headers = ['Invoice No', 'No PO/Kontrak', 'Klien', 'Total Tagihan', 'DP/Terbayar', 'Metode', 'Rekening', 'Status Bayar'];
+                rows = ordersData.map(o => [o.invoiceNo, o.contractNo, o.client, o.total, o.paidAmount, o.paymentMethod, o.bankAccount, o.paymentStatus]);
+                filename = 'laporan-pembayaran-balioh.csv';
+            }
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Berhasil export ${filename}`);
+        }
+
+        function backupJSON() {
+            const payload = { profileData, fleetData, ordersData, locationsData };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-balioh-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diunduh');
+        }
+
+        function restoreJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.profileData) profileData = data.profileData;
+                    if (Array.isArray(data.fleetData)) fleetData = data.fleetData;
+                    if (Array.isArray(data.ordersData)) ordersData = data.ordersData;
+                    if (Array.isArray(data.locationsData)) locationsData = data.locationsData;
+                    saveToStorage();
+                    refreshAllViews();
+                    showToast('Data berhasil dipulihkan dari backup JSON');
+                } catch (err) {
+                    showToast('File JSON backup tidak valid');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- INITIALIZATION ---
+        function refreshAllViews() {
+            applyProfile();
+            populateSelectOptions();
+            renderOverview();
+            renderFleet();
+            renderOrdersTable();
+            renderPaymentsTable();
+            renderLocations();
+            updateCalculator();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            function updateLiveClock() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+                const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                document.getElementById('currentDateText').textContent = `${dateStr} • ${timeStr}`;
+            }
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+
+            const savedGsheetUrl = localStorage.getItem('btg_v3_gsheet_url');
+            if (savedGsheetUrl && document.getElementById('gsheetUrlInput')) {
+                document.getElementById('gsheetUrlInput').value = savedGsheetUrl;
+            }
+            if (document.getElementById('autoSyncGsheetToggle')) {
+                document.getElementById('autoSyncGsheetToggle').checked = localStorage.getItem('btg_v3_autosync') === '1';
+            }
+
+            // Sinkronisasi Real-Time antar tab browser
+            window.addEventListener('storage', (e) => {
+                if (['btg_v3_profile', 'btg_v3_fleet', 'btg_v3_orders', 'btg_v3_locations'].includes(e.key)) {
+                    profileData = JSON.parse(localStorage.getItem('btg_v3_profile')) || DEFAULT_PROFILE;
+                    fleetData = JSON.parse(localStorage.getItem('btg_v3_fleet')) || DEFAULT_FLEET;
+                    ordersData = JSON.parse(localStorage.getItem('btg_v3_orders')) || DEFAULT_ORDERS;
+                    locationsData = JSON.parse(localStorage.getItem('btg_v3_locations')) || DEFAULT_LOCATIONS;
+                    refreshAllViews();
+                    showToast('Data diperbarui secara real-time');
+                }
+            });
+
+            refreshAllViews();
+        });
+    </script>
+</body>
+</html>
